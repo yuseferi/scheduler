@@ -1,0 +1,50 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Finder / Spotlight / Trash
+.Spotlight-V100
+.Trashes
+._*
+
+# Go build outputs
+bin/
+dist/
+build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Coverage / profiling
+coverage.out
+coverage.html
+*.coverprofile
+cpu.prof
+mem.prof
+profile.out
+
+# Go workspace / vendoring noise when not used
+vendor/
+
+# Local environment files
+.env
+.env.*
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Task / local runtime scratch
+.task/
+tmp/
+
+# Logs
+*.log

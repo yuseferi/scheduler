@@ -1,0 +1,90 @@
+<svg width="1280" height="640" viewBox="0 0 1280 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="48" x2="1120" y2="596" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1220"/>
+      <stop offset="0.45" stop-color="#12233B"/>
+      <stop offset="1" stop-color="#1A3A5B"/>
+    </linearGradient>
+    <linearGradient id="card" x1="212" y1="166" x2="1090" y2="485" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12253D"/>
+      <stop offset="1" stop-color="#0E1C30"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="214" y1="134" x2="1060" y2="498" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6B84D"/>
+      <stop offset="0.55" stop-color="#78D6BE"/>
+      <stop offset="1" stop-color="#5CB5FF"/>
+    </linearGradient>
+    <filter id="shadow" x="140" y="84" width="1000" height="430" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="16"/>
+      <feGaussianBlur stdDeviation="24"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.0156863 0 0 0 0 0.0470588 0 0 0 0 0.0980392 0 0 0 0.36 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_1" result="shape"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="156" cy="112" r="132" fill="#183052" fill-opacity="0.45"/>
+  <circle cx="1144" cy="558" r="184" fill="#153558" fill-opacity="0.42"/>
+  <circle cx="1128" cy="118" r="102" fill="#264D78" fill-opacity="0.22"/>
+
+  <g filter="url(#shadow)">
+    <rect x="188" y="116" width="904" height="332" rx="28" fill="url(#card)"/>
+    <rect x="188" y="116" width="904" height="332" rx="28" stroke="rgba(255,255,255,0.06)"/>
+  </g>
+
+  <text x="230" y="198" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="58" font-weight="700">scheduler</text>
+  <text x="232" y="236" fill="#A6C7E7" font-family="Verdana, Geneva, sans-serif" font-size="24">Distributed delayed jobs for Go with batched Redis coordination</text>
+
+  <g opacity="0.95">
+    <rect x="232" y="288" width="178" height="92" rx="18" fill="#132A45"/>
+    <rect x="232" y="288" width="178" height="92" rx="18" stroke="#355A84"/>
+    <text x="266" y="324" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="20" font-weight="700">Producer</text>
+    <text x="266" y="352" fill="#9CC0E1" font-family="Verdana, Geneva, sans-serif" font-size="16">run_at, payload,</text>
+    <text x="266" y="374" fill="#9CC0E1" font-family="Verdana, Geneva, sans-serif" font-size="16">retries, timeout</text>
+
+    <rect x="470" y="260" width="214" height="148" rx="22" fill="#152F4D"/>
+    <rect x="470" y="260" width="214" height="148" rx="22" stroke="#4E7CB0"/>
+    <text x="534" y="304" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="28" font-weight="700">Redis</text>
+    <text x="510" y="334" fill="#B2D2F0" font-family="Verdana, Geneva, sans-serif" font-size="16">scheduled / ready</text>
+    <text x="510" y="357" fill="#B2D2F0" font-family="Verdana, Geneva, sans-serif" font-size="16">leased / retry</text>
+    <text x="510" y="380" fill="#B2D2F0" font-family="Verdana, Geneva, sans-serif" font-size="16">versioned partitions</text>
+
+    <rect x="730" y="236" width="170" height="92" rx="18" fill="#132A45"/>
+    <rect x="730" y="236" width="170" height="92" rx="18" stroke="#2D5E8D"/>
+    <text x="815" y="270" text-anchor="middle" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="20" font-weight="700">Worker A</text>
+    <text x="815" y="295" text-anchor="middle" fill="#9CC0E1" font-family="Verdana, Geneva, sans-serif" font-size="13">leases</text>
+    <text x="815" y="314" text-anchor="middle" fill="#9CC0E1" font-family="Verdana, Geneva, sans-serif" font-size="13">and heartbeats</text>
+
+    <rect x="916" y="236" width="170" height="92" rx="18" fill="#132A45"/>
+    <rect x="916" y="236" width="170" height="92" rx="18" stroke="#2D5E8D"/>
+    <text x="1001" y="270" text-anchor="middle" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="20" font-weight="700">Worker B</text>
+    <text x="1001" y="295" text-anchor="middle" fill="#9CC0E1" font-family="Verdana, Geneva, sans-serif" font-size="13">parallel</text>
+    <text x="1001" y="314" text-anchor="middle" fill="#9CC0E1" font-family="Verdana, Geneva, sans-serif" font-size="13">handlers</text>
+
+    <rect x="824" y="344" width="170" height="92" rx="18" fill="#132A45"/>
+    <rect x="824" y="344" width="170" height="92" rx="18" stroke="#2D5E8D"/>
+    <text x="909" y="378" text-anchor="middle" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="20" font-weight="700">Worker C</text>
+    <text x="909" y="403" text-anchor="middle" fill="#9CC0E1" font-family="Verdana, Geneva, sans-serif" font-size="13">retries</text>
+    <text x="909" y="422" text-anchor="middle" fill="#9CC0E1" font-family="Verdana, Geneva, sans-serif" font-size="13">and recovery</text>
+  </g>
+
+  <path d="M410 334H450" stroke="url(#accent)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M684 302H712C722 302 730 298 740 286" stroke="url(#accent)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M684 334H912" stroke="url(#accent)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M684 364H786C804 364 818 370 836 390" stroke="url(#accent)" stroke-width="8" stroke-linecap="round"/>
+
+  <rect x="230" y="488" width="214" height="34" rx="17" fill="#142944"/>
+  <circle cx="252" cy="505" r="6" fill="#F6B84D"/>
+  <text x="268" y="511" fill="#D0E6FA" font-family="Verdana, Geneva, sans-serif" font-size="15">At-least-once delivery</text>
+
+  <rect x="462" y="488" width="226" height="34" rx="17" fill="#142944"/>
+  <circle cx="484" cy="505" r="6" fill="#78D6BE"/>
+  <text x="500" y="511" fill="#D0E6FA" font-family="Verdana, Geneva, sans-serif" font-size="15">Batched Redis hot path</text>
+
+  <rect x="706" y="488" width="244" height="34" rx="17" fill="#142944"/>
+  <circle cx="728" cy="505" r="6" fill="#5CB5FF"/>
+  <text x="744" y="511" fill="#D0E6FA" font-family="Verdana, Geneva, sans-serif" font-size="15">Versioned queue migration</text>
+</svg>

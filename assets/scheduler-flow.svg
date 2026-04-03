@@ -1,0 +1,59 @@
+<svg width="1200" height="700" viewBox="0 0 1200 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="700" rx="32" fill="#0D1728"/>
+  <text x="72" y="88" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="38" font-weight="700">Scheduler Lifecycle</text>
+  <text x="72" y="126" fill="#A4C7E8" font-family="Verdana, Geneva, sans-serif" font-size="20">How jobs move through delayed execution, leasing, retries, and recovery</text>
+
+  <g>
+    <rect x="74" y="206" width="164" height="88" rx="18" fill="#16283F" stroke="#3E638B"/>
+    <text x="108" y="244" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">scheduled</text>
+    <text x="116" y="271" fill="#9FC2E1" font-family="Verdana, Geneva, sans-serif" font-size="15">run_at in future</text>
+
+    <rect x="320" y="206" width="164" height="88" rx="18" fill="#162C42" stroke="#4F7CAA"/>
+    <text x="369" y="244" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">ready</text>
+    <text x="358" y="271" fill="#9FC2E1" font-family="Verdana, Geneva, sans-serif" font-size="15">lease candidates</text>
+
+    <rect x="566" y="206" width="164" height="88" rx="18" fill="#173248" stroke="#6E9BC4"/>
+    <text x="611" y="244" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">leased</text>
+    <text x="591" y="271" fill="#9FC2E1" font-family="Verdana, Geneva, sans-serif" font-size="15">owned by a worker</text>
+
+    <rect x="812" y="118" width="164" height="88" rx="18" fill="#183D41" stroke="#68C7B8"/>
+    <text x="842" y="156" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">succeeded</text>
+    <text x="852" y="183" fill="#B7E7DF" font-family="Verdana, Geneva, sans-serif" font-size="15">ack complete</text>
+
+    <rect x="812" y="250" width="164" height="88" rx="18" fill="#413114" stroke="#F5B34C"/>
+    <text x="846" y="288" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">retry_wait</text>
+    <text x="840" y="315" fill="#F6D69A" font-family="Verdana, Geneva, sans-serif" font-size="15">backoff window</text>
+
+    <rect x="812" y="382" width="164" height="88" rx="18" fill="#3F1B22" stroke="#E66F83"/>
+    <text x="868" y="420" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">dead</text>
+    <text x="843" y="447" fill="#F5B8C2" font-family="Verdana, Geneva, sans-serif" font-size="15">retries exhausted</text>
+  </g>
+
+  <g stroke-linecap="round" stroke-width="8">
+    <path d="M238 250H300" stroke="#5CB5FF"/>
+    <path d="M484 250H546" stroke="#5CB5FF"/>
+    <path d="M730 226C768 208 780 194 812 174" stroke="#78D6BE"/>
+    <path d="M730 252H792" stroke="#F6B84D"/>
+    <path d="M730 278C768 304 780 332 812 426" stroke="#E66F83"/>
+    <path d="M894 338V362C894 384 880 396 868 404" stroke="#F6B84D"/>
+    <path d="M812 294H718C682 294 664 302 648 326C632 350 610 356 566 356" stroke="#F6B84D"/>
+    <path d="M566 356C524 356 504 352 484 334" stroke="#5CB5FF"/>
+  </g>
+
+  <g>
+    <rect x="78" y="540" width="320" height="106" rx="22" fill="#13263C" stroke="#2F557F"/>
+    <text x="238" y="576" text-anchor="middle" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">Batched coordination</text>
+    <text x="238" y="603" text-anchor="middle" fill="#A9CBEA" font-family="Verdana, Geneva, sans-serif" font-size="15">Promote, lease, renew, complete,</text>
+    <text x="238" y="623" text-anchor="middle" fill="#A9CBEA" font-family="Verdana, Geneva, sans-serif" font-size="15">and recover in batches</text>
+
+    <rect x="440" y="540" width="320" height="106" rx="22" fill="#13263C" stroke="#2F557F"/>
+    <text x="600" y="576" text-anchor="middle" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">Distributed safety</text>
+    <text x="600" y="603" text-anchor="middle" fill="#A9CBEA" font-family="Verdana, Geneva, sans-serif" font-size="15">Lease expiry returns abandoned work</text>
+    <text x="600" y="623" text-anchor="middle" fill="#A9CBEA" font-family="Verdana, Geneva, sans-serif" font-size="15">to healthy workers</text>
+
+    <rect x="802" y="540" width="320" height="106" rx="22" fill="#13263C" stroke="#2F557F"/>
+    <text x="962" y="576" text-anchor="middle" fill="#F8FBFF" font-family="Verdana, Geneva, sans-serif" font-size="24" font-weight="700">Versioned routing</text>
+    <text x="962" y="603" text-anchor="middle" fill="#A9CBEA" font-family="Verdana, Geneva, sans-serif" font-size="15">Active and draining queue versions</text>
+    <text x="962" y="623" text-anchor="middle" fill="#A9CBEA" font-family="Verdana, Geneva, sans-serif" font-size="15">enable safe repartitioning</text>
+  </g>
+</svg>
