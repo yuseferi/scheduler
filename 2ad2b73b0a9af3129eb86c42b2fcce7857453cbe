@@ -1,0 +1,58 @@
+types.go
+  94b6560eb775646c 1-154
+redis_store_test.go
+  94b6560eb775646c 1-241
+Taskfile.yml
+  94b6560eb775646c 1-98
+memory_store_test.go
+  94b6560eb775646c 1-93
+producer.go
+  94b6560eb775646c 1-69
+memory_store.go
+  94b6560eb775646c 1-223
+doc.go
+  94b6560eb775646c 1-5
+config.go
+  94b6560eb775646c 1-107
+redis_store.go
+  94b6560eb775646c 1-791
+runtime.go
+  94b6560eb775646c 1-258
+store.go
+  94b6560eb775646c 1-43
+errors.go
+  94b6560eb775646c 1-13
+bench_test.go
+  94b6560eb775646c 1-243
+example_test.go
+  94b6560eb775646c 1-50
+go.mod
+  94b6560eb775646c 1-11
+ids.go
+  94b6560eb775646c 1-14
+README.md
+  94b6560eb775646c 1-722
+.gitignore
+  94b6560eb775646c 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.5",
+  "base_commit_sha": "2ad2b73b0a9af3129eb86c42b2fcce7857453cbe",
+  "prompts": {
+    "94b6560eb775646c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019d5557-3a6a-7d30-8751-914cd62bdb41",
+        "model": "gpt-5.4"
+      },
+      "human_author": "Yusef Mohamadi",
+      "messages": [],
+      "total_additions": 3185,
+      "total_deletions": 0,
+      "accepted_lines": 3185,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/20a5b2e1cdfbeb627ff453b869b3d5244157a362af3ad3e8e0733ca99e6df4e4"
+    }
+  }
+}
