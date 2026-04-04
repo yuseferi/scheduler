@@ -13,6 +13,7 @@
   <a href="https://goreportcard.com/report/github.com/yuseferi/scheduler"><img src="https://goreportcard.com/badge/github.com/yuseferi/scheduler" alt="Go Report Card" /></a>
   <a href="https://codecov.io/gh/yuseferi/scheduler"><img src="https://codecov.io/gh/yuseferi/scheduler/branch/main/graph/badge.svg" alt="Codecov" /></a>
   <a href="https://github.com/yuseferi/scheduler/actions/workflows/ci.yml"><img src="https://github.com/yuseferi/scheduler/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
 </p>
 
 `scheduler` is a Go library for reliable distributed delayed-job execution with Redis as the first production backend.
@@ -284,9 +285,9 @@ Useful tasks included in this repository:
 - `task test-race-integration`
   Run unit + Redis integration tests with the race detector
 - `task cover`
-  Run unit-focused tests with coverage output
+  Run unit-focused library coverage output
 - `task cover-integration`
-  Run unit + Redis integration tests with coverage output
+  Run library coverage with Redis integration tests enabled
 - `task bench`
   Run the benchmark suite
 - `task bench-short`
@@ -718,7 +719,7 @@ go test -tags=integration ./...
 Combined coverage run used in CI:
 
 ```bash
-go test -tags=integration ./... -coverprofile=coverage.out
+go test -tags=integration -coverprofile=coverage.out .
 ```
 
 Integration tests do not connect to an already-running Redis instance. They use `testcontainers-go` to start an isolated ephemeral Redis just for the test run.
@@ -727,7 +728,7 @@ Local prerequisites for integration tests:
 
 - Docker or another compatible container runtime available to `testcontainers-go`
 
-If no compatible container runtime is available, the Redis integration tests are skipped.
+If no compatible container runtime is available, the Redis integration tests are skipped. Coverage reporting intentionally targets the main library package and does not count the runnable `examples/` binaries.
 
 Run the Redis benchmarks only:
 
@@ -758,4 +759,17 @@ The project is still early and evolving quickly. Good contributions would includ
 
 ## 📄 License
 
-Add your preferred OSS license here before publishing.
+This project is licensed under the [MIT License](LICENSE).
+
+If you are evaluating alternatives for a future major release or a related project, these are common OSS options:
+
+- `MIT`
+  Very permissive and simple. Good default for small libraries and broad adoption.
+- `Apache-2.0`
+  Permissive like MIT, but includes an explicit patent grant.
+- `BSD-3-Clause`
+  Another permissive option with a slightly different attribution model.
+- `MPL-2.0`
+  File-level copyleft. Useful if you want modifications to changed files to stay open.
+- `GPL-3.0`
+  Strong copyleft. Best only if you intentionally want derivative works distributed under the same license family.

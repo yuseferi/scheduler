@@ -50,12 +50,12 @@ tasks:
   cover:
     desc: Run unit-focused tests with coverage output
     cmds:
-      - go test ./... -coverprofile=coverage.out
+      - go test -coverprofile=coverage.out .
 
   cover-integration:
-    desc: Run unit + integration tests with coverage output
+    desc: Run library coverage with integration tests enabled
     cmds:
-      - go test -tags=integration ./... -coverprofile=coverage.out
+      - go test -tags=integration -coverprofile=coverage.out .
 
   test-race:
     desc: Run unit-focused tests with the race detector enabled

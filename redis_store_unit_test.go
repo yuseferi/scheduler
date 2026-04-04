@@ -27,6 +27,41 @@ func TestQueueTopologyAllVersionsOrdersActiveFirst(t *testing.T) {
 	}
 }
 
+func TestNewRedisStoreDefaults(t *testing.T) {
+	store := NewRedisStore(nil, "")
+	if store.prefix != "scheduler" {
+		t.Fatalf("expected default prefix scheduler, got %q", store.prefix)
+	}
+	if store.partitions != 1 {
+		t.Fatalf("expected default partitions 1, got %d", store.partitions)
+	}
+	if store.defaultVersion != 1 {
+		t.Fatalf("expected default version 1, got %d", store.defaultVersion)
+	}
+}
+
+func TestNewRedisStoreWithConfigAppliesFallbacks(t *testing.T) {
+	store := NewRedisStoreWithConfig(nil, RedisConfig{})
+	if store.prefix != "scheduler" {
+		t.Fatalf("expected default prefix scheduler, got %q", store.prefix)
+	}
+	if store.partitions != 1 {
+		t.Fatalf("expected fallback partitions 1, got %d", store.partitions)
+	}
+	if store.defaultVersion != 1 {
+		t.Fatalf("expected fallback version 1, got %d", store.defaultVersion)
+	}
+
+	custom := NewRedisStoreWithConfig(nil, RedisConfig{
+		Prefix:        "custom",
+		Partitions:    8,
+		ActiveVersion: 3,
+	})
+	if custom.prefix != "custom" || custom.partitions != 8 || custom.defaultVersion != 3 {
+		t.Fatalf("unexpected custom redis store config: %+v", custom)
+	}
+}
+
 func TestRedisStoreKeyAndPartitionHelpers(t *testing.T) {
 	store := NewRedisStoreWithConfig(nil, RedisConfig{
 		Prefix:        "scheduler",
