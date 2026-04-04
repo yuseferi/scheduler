@@ -1,0 +1,26 @@
+go.mod
+  94b6560eb775646c 6,58
+redis_store_miniredis_test.go
+  94b6560eb775646c 1-241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.5",
+  "base_commit_sha": "930561ee745b30cea889b2ea0231e3556934c1b7",
+  "prompts": {
+    "94b6560eb775646c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019d5557-3a6a-7d30-8751-914cd62bdb41",
+        "model": "gpt-5.4"
+      },
+      "human_author": "Yusef Mohamadi",
+      "messages": [],
+      "total_additions": 243,
+      "total_deletions": 0,
+      "accepted_lines": 243,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/d34450a978493c7a692fa51af562ca3bd4f9dfed44f0c9a5f07ad58ae80d8e86"
+    }
+  }
+}
