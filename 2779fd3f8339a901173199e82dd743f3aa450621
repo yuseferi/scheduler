@@ -1,0 +1,22 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.5",
+  "base_commit_sha": "2779fd3f8339a901173199e82dd743f3aa450621",
+  "prompts": {
+    "94b6560eb775646c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019d5557-3a6a-7d30-8751-914cd62bdb41",
+        "model": "gpt-5.4"
+      },
+      "human_author": "Yusef Mohamadi",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 13,
+      "accepted_lines": 0,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/3d9f7ea856c124a09d8b661904c30698dab5207d8e010b64980541dd254976ce"
+    }
+  }
+}
