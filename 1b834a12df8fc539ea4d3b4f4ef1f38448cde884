@@ -1,0 +1,34 @@
+memory_store_test.go
+  94b6560eb775646c 12-42,125-281
+config_test.go
+  94b6560eb775646c 26-109
+.github/workflows/ci.yml
+  94b6560eb775646c 40-41,43
+redis_store_test.go
+  94b6560eb775646c 5,7,201-406,422-433,437-443,447,464
+runtime_test.go
+  94b6560eb775646c 1-195
+types_test.go
+  94b6560eb775646c 1-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.5",
+  "base_commit_sha": "1b834a12df8fc539ea4d3b4f4ef1f38448cde884",
+  "prompts": {
+    "94b6560eb775646c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019d5557-3a6a-7d30-8751-914cd62bdb41",
+        "model": "gpt-5.4"
+      },
+      "human_author": "Yusef Mohamadi",
+      "messages": [],
+      "total_additions": 884,
+      "total_deletions": 8,
+      "accepted_lines": 884,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/e28061b3ae7e837707c3d77344ead2efb60c8669cdcd07ea2b8125903524766c"
+    }
+  }
+}
