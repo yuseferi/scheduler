@@ -2,7 +2,9 @@ package scheduler
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net"
 	"os/exec"
 	"testing"
 	"time"
@@ -196,6 +198,212 @@ func TestRedisStorePromoteAndCompleteQueueVersion(t *testing.T) {
 	}
 }
 
+func TestRedisStoreRenewsAndCompletesBatchLeases(t *testing.T) {
+	addr, cleanup := startRedis(t)
+	defer cleanup()
+
+	client := redis.NewClient(&redis.Options{Addr: addr})
+	store := NewRedisStore(client, "test-scheduler-renew-complete")
+
+	now := time.Now().UTC()
+	for _, job := range []*Job{
+		{
+			ID:         "job-success",
+			Queue:      "default",
+			Type:       "demo",
+			Payload:    []byte(`{}`),
+			State:      JobStateReady,
+			RunAt:      now,
+			CreatedAt:  now,
+			UpdatedAt:  now,
+			Timeout:    time.Second,
+			MaxRetries: 1,
+		},
+		{
+			ID:         "job-retry",
+			Queue:      "default",
+			Type:       "demo",
+			Payload:    []byte(`{}`),
+			State:      JobStateReady,
+			RunAt:      now,
+			CreatedAt:  now,
+			UpdatedAt:  now,
+			Timeout:    time.Second,
+			MaxRetries: 3,
+		},
+		{
+			ID:         "job-dead",
+			Queue:      "default",
+			Type:       "demo",
+			Payload:    []byte(`{}`),
+			State:      JobStateReady,
+			RunAt:      now,
+			CreatedAt:  now,
+			UpdatedAt:  now,
+			Timeout:    time.Second,
+			MaxRetries: 1,
+		},
+	} {
+		if err := store.Enqueue(context.Background(), job); err != nil {
+			t.Fatalf("enqueue %s: %v", job.ID, err)
+		}
+	}
+
+	leases, err := store.LeaseJobs(context.Background(), []string{"default"}, "worker-1", now, 3, time.Second)
+	if err != nil {
+		t.Fatalf("lease jobs: %v", err)
+	}
+	if len(leases) != 3 {
+		t.Fatalf("expected 3 leases, got %d", len(leases))
+	}
+	leaseByJobID := make(map[string]*Lease, len(leases))
+	for _, lease := range leases {
+		leaseByJobID[lease.Job.ID] = lease
+	}
+
+	if err := store.RenewLeases(context.Background(), []LeaseRenewal{
+		{JobID: leaseByJobID["job-success"].Job.ID, LeaseID: leaseByJobID["job-success"].LeaseID},
+		{JobID: leaseByJobID["job-retry"].Job.ID, LeaseID: leaseByJobID["job-retry"].LeaseID},
+	}, now.Add(time.Second), 2*time.Second); err != nil {
+		t.Fatalf("renew leases: %v", err)
+	}
+	if err := store.RenewLease(context.Background(), leaseByJobID["job-success"].Job.ID, "wrong-lease", now, time.Second); !errors.Is(err, ErrLeaseConflict) {
+		t.Fatalf("expected lease conflict, got %v", err)
+	}
+	if err := store.RenewLeases(context.Background(), []LeaseRenewal{{JobID: "missing", LeaseID: "lease"}}, now, time.Second); !errors.Is(err, ErrJobNotFound) {
+		t.Fatalf("expected job not found, got %v", err)
+	}
+
+	err = store.CompleteLeases(context.Background(), []LeaseCompletion{
+		{
+			JobID:      leaseByJobID["job-success"].Job.ID,
+			LeaseID:    leaseByJobID["job-success"].LeaseID,
+			FinishedAt: now.Add(2 * time.Second),
+		},
+		{
+			JobID:      leaseByJobID["job-retry"].Job.ID,
+			LeaseID:    leaseByJobID["job-retry"].LeaseID,
+			FinishedAt: now.Add(2 * time.Second),
+			RetryAt:    now.Add(3 * time.Second),
+			Failure:    "temporary failure",
+		},
+		{
+			JobID:      leaseByJobID["job-dead"].Job.ID,
+			LeaseID:    leaseByJobID["job-dead"].LeaseID,
+			FinishedAt: now.Add(2 * time.Second),
+			Failure:    "permanent failure",
+			Dead:       true,
+		},
+	})
+	if err != nil {
+		t.Fatalf("complete leases: %v", err)
+	}
+
+	stats, err := store.Stats(context.Background(), []string{"default"})
+	if err != nil {
+		t.Fatalf("stats: %v", err)
+	}
+	if stats[0].Ready != 0 || stats[0].Leased != 0 || stats[0].RetryWait != 1 {
+		t.Fatalf("unexpected active stats: %+v", stats[0])
+	}
+
+	retryJob, err := store.loadJob(context.Background(), "job-retry")
+	if err != nil {
+		t.Fatalf("load retry job: %v", err)
+	}
+	if retryJob.State != JobStateRetryWait || retryJob.LastError != "temporary failure" {
+		t.Fatalf("expected retry job to be in retry_wait, got %+v", retryJob)
+	}
+	deadJob, err := store.loadJob(context.Background(), "job-dead")
+	if err != nil {
+		t.Fatalf("load dead job: %v", err)
+	}
+	if deadJob.State != JobStateDead {
+		t.Fatalf("expected dead job state, got %s", deadJob.State)
+	}
+}
+
+func TestRedisStoreTopologyValidationAndHelpers(t *testing.T) {
+	addr, cleanup := startRedis(t)
+	defer cleanup()
+
+	client := redis.NewClient(&redis.Options{Addr: addr})
+	store := NewRedisStoreWithConfig(client, RedisConfig{
+		Prefix:        "test-scheduler-helpers",
+		Partitions:    4,
+		ActiveVersion: 2,
+	})
+
+	topology, err := store.QueueTopology(context.Background(), "default")
+	if err != nil {
+		t.Fatalf("queue topology: %v", err)
+	}
+	if topology.Active.Version != 2 || topology.Active.Partitions != 4 {
+		t.Fatalf("unexpected default topology: %+v", topology.Active)
+	}
+
+	if _, err := store.PromoteQueueVersion(context.Background(), "default", QueueVersionConfig{Version: 2, Partitions: 8}); err == nil {
+		t.Fatal("expected promotion to reject non-incrementing version")
+	}
+	if _, err := store.CompleteDrainingVersion(context.Background(), "default", 99); err == nil {
+		t.Fatal("expected missing draining version error")
+	}
+	if err := store.ConfigureQueue(context.Background(), "broken", QueueVersionConfig{}, nil); err == nil {
+		t.Fatal("expected invalid active version error")
+	}
+	if err := store.ConfigureQueue(context.Background(), "broken", QueueVersionConfig{Version: 1}, nil); err == nil {
+		t.Fatal("expected invalid partition error")
+	}
+
+	if store.partitionFor("job-1", 1) != 0 {
+		t.Fatal("single partition should always map to zero")
+	}
+	if store.partitionFor("job-1", 4) < 0 || store.partitionFor("job-1", 4) >= 4 {
+		t.Fatal("partition should be within range")
+	}
+
+	rawJob, err := marshalJob(&Job{
+		ID:           "job-marshal",
+		Queue:        "default",
+		QueueVersion: 2,
+		Partition:    3,
+		Type:         "demo",
+		Payload:      []byte(`{"ok":true}`),
+		Metadata:     map[string]string{"env": "test"},
+		State:        JobStateReady,
+		RunAt:        nowish(),
+		CreatedAt:    nowish(),
+		UpdatedAt:    nowish(),
+		Timeout:      time.Second,
+		MaxRetries:   3,
+	})
+	if err != nil {
+		t.Fatalf("marshal job: %v", err)
+	}
+	job, err := unmarshalJob(mapStringAnyToString(rawJob))
+	if err != nil {
+		t.Fatalf("unmarshal job: %v", err)
+	}
+	if job.QueueVersion != 2 || job.Partition != 3 || string(job.Payload) != `{"ok":true}` {
+		t.Fatalf("unexpected unmarshaled job: %+v", job)
+	}
+	if _, err := unmarshalJob(map[string]string{"metadata": "{bad"}); err == nil {
+		t.Fatal("expected invalid metadata error")
+	}
+	if parseTime("") != (time.Time{}) {
+		t.Fatal("expected empty parse time to return zero time")
+	}
+	if formatTime(time.Time{}) != "" {
+		t.Fatal("expected zero time to format as empty string")
+	}
+	if score(time.Unix(2, 0).UTC()) != 2 {
+		t.Fatalf("expected second-based score, got %v", score(time.Unix(2, 0).UTC()))
+	}
+	if makeLeasePrefix("worker-1", time.Unix(2, 5).UTC()) == "" || jobLeaseID("worker-1", "job-1", time.Unix(2, 5).UTC()) == "" {
+		t.Fatal("expected lease helpers to return non-empty values")
+	}
+}
+
 func seedRedisJobForVersion(ctx context.Context, store *RedisStore, job *Job) error {
 	data, err := marshalJob(job)
 	if err != nil {
@@ -211,15 +419,32 @@ func seedRedisJobForVersion(ctx context.Context, store *RedisStore, job *Job) er
 	return err
 }
 
+func mapStringAnyToString(values map[string]any) map[string]string {
+	out := make(map[string]string, len(values))
+	for key, value := range values {
+		out[key] = fmt.Sprint(value)
+	}
+	return out
+}
+
+func nowish() time.Time {
+	return time.Unix(1700000000, 0).UTC()
+}
+
 func startRedis(t *testing.T) (string, func()) {
 	t.Helper()
 	dir := t.TempDir()
-	port := "6389"
-	cmd := exec.Command("redis-server", "--save", "", "--appendonly", "no", "--port", port, "--dir", dir)
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("reserve redis port: %v", err)
+	}
+	port := listener.Addr().(*net.TCPAddr).Port
+	_ = listener.Close()
+	cmd := exec.Command("redis-server", "--save", "", "--appendonly", "no", "--port", fmt.Sprint(port), "--dir", dir)
 	if err := cmd.Start(); err != nil {
 		t.Fatalf("start redis-server: %v", err)
 	}
-	addr := "127.0.0.1:" + port
+	addr := fmt.Sprintf("127.0.0.1:%d", port)
 
 	deadline := time.Now().Add(3 * time.Second)
 	for time.Now().Before(deadline) {
@@ -236,6 +461,6 @@ func startRedis(t *testing.T) (string, func()) {
 	}
 	_ = cmd.Process.Kill()
 	_, _ = cmd.Process.Wait()
-	t.Fatalf("redis-server did not become ready on port %s", port)
+	t.Fatalf("redis-server did not become ready on port %d", port)
 	return "", func() {}
 }
