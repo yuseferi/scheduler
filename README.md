@@ -760,16 +760,3 @@ The project is still early and evolving quickly. Good contributions would includ
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
-
-If you are evaluating alternatives for a future major release or a related project, these are common OSS options:
-
-- `MIT`
-  Very permissive and simple. Good default for small libraries and broad adoption.
-- `Apache-2.0`
-  Permissive like MIT, but includes an explicit patent grant.
-- `BSD-3-Clause`
-  Another permissive option with a slightly different attribution model.
-- `MPL-2.0`
-  File-level copyleft. Useful if you want modifications to changed files to stay open.
-- `GPL-3.0`
-  Strong copyleft. Best only if you intentionally want derivative works distributed under the same license family.
