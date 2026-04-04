@@ -1,0 +1,56 @@
+config_test.go
+  94b6560eb775646c 1-70
+store.go
+  94b6560eb775646c 8,19,25,35
+producer.go
+  94b6560eb775646c 8,16,32
+types.go
+  94b6560eb775646c 12,16,18-22,24,26-27,30,53,66,89,97,114,133,136
+producer_test.go
+  94b6560eb775646c 1-59
+runtime.go
+  94b6560eb775646c 12,21,24-33,36-37,39,62,87,92
+LICENSE
+  94b6560eb775646c 1-21
+topology_test.go
+  94b6560eb775646c 1-18
+redis_store.go
+  94b6560eb775646c 16,24,32,39,45,134,139,158,193,198,221,251,287,332,383,388,428,433,487,499,536
+README.md
+  94b6560eb775646c 11-17,145,147,149,151,153,155,157,159,161,163,165,171,176,203,264,281-282,353,449,629,663
+go.mod
+  94b6560eb775646c 1
+memory_store.go
+  94b6560eb775646c 10,18,27,44,62,91,96,114,119,150,162,183
+examples/redis_demo/main.go
+  94b6560eb775646c 13
+examples/redis_migration/main.go
+  94b6560eb775646c 13
+config.go
+  94b6560eb775646c 8,16,31,45,59,80
+Taskfile.yml
+  94b6560eb775646c 45-49
+example_test.go
+  94b6560eb775646c 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.5",
+  "base_commit_sha": "77136b25504edfe8f0325982b01b5a17da63f34d",
+  "prompts": {
+    "94b6560eb775646c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019d5557-3a6a-7d30-8751-914cd62bdb41",
+        "model": "gpt-5.4"
+      },
+      "human_author": "Yusef Mohamadi",
+      "messages": [],
+      "total_additions": 288,
+      "total_deletions": 29,
+      "accepted_lines": 288,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/2f937dbeadb62e41fd711c3ae7a5b8a15492ca2fe1e0c906b000b40741970ff9"
+    }
+  }
+}
