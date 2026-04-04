@@ -1,4 +1,4 @@
-module github.com/yueferi/scheduler
+module github.com/yuseferi/scheduler
 
 go 1.26.1
 

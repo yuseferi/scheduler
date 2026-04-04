@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://pkg.go.dev/github.com/yueferi/scheduler"><img src="https://pkg.go.dev/badge/github.com/yueferi/scheduler.svg" alt="Go Reference" /></a>
-  <a href="https://goreportcard.com/report/github.com/yueferi/scheduler"><img src="https://goreportcard.com/badge/github.com/yueferi/scheduler" alt="Go Report Card" /></a>
+  <a href="https://pkg.go.dev/github.com/yuseferi/scheduler"><img src="https://pkg.go.dev/badge/github.com/yuseferi/scheduler.svg" alt="Go Reference" /></a>
+  <a href="https://goreportcard.com/report/github.com/yuseferi/scheduler"><img src="https://goreportcard.com/badge/github.com/yuseferi/scheduler" alt="Go Report Card" /></a>
   <a href="https://codecov.io/gh/yueferi/scheduler"><img src="https://codecov.io/gh/yueferi/scheduler/branch/main/graph/badge.svg" alt="Codecov" /></a>
-  <a href="https://github.com/yueferi/scheduler/actions/workflows/ci.yml"><img src="https://github.com/yueferi/scheduler/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/yuseferi/scheduler/actions/workflows/ci.yml"><img src="https://github.com/yuseferi/scheduler/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 `scheduler` is a Go library for reliable distributed delayed-job execution with Redis as the first production backend.
@@ -168,7 +168,7 @@ That makes repartitioning safer because a running system can keep draining old q
 ## 📥 Installation
 
 ```bash
-go get github.com/yueferi/scheduler
+go get github.com/yuseferi/scheduler
 ```
 
 The project targets **Go 1.26+**.
@@ -200,7 +200,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/yueferi/scheduler"
+	"github.com/yuseferi/scheduler"
 )
 
 func main() {
@@ -350,7 +350,7 @@ import (
 	"log/slog"
 
 	"github.com/redis/go-redis/v9"
-	"github.com/yueferi/scheduler"
+	"github.com/yuseferi/scheduler"
 )
 
 func NewRedisScheduler(workerID string) (*scheduler.Producer, *scheduler.Worker, error) {
