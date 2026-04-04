@@ -59,7 +59,7 @@ func TestRedisStoreLeasesBatchOfJobs(t *testing.T) {
 	store := NewRedisStore(client, "test-scheduler-batch")
 
 	now := time.Now().UTC()
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		job := &Job{
 			ID:         fmt.Sprintf("job-batch-%d", i),
 			Queue:      "default",

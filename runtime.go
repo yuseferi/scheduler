@@ -165,10 +165,7 @@ func (w *Worker) drainOnce(ctx context.Context) error {
 	if available <= 0 {
 		return nil
 	}
-	batch := w.config.BatchSize * w.config.QueueBuffer
-	if batch > available {
-		batch = available
-	}
+	batch := min(w.config.BatchSize*w.config.QueueBuffer, available)
 	leases, err := w.store.LeaseJobs(ctx, w.config.Queues, w.config.WorkerID, now, batch, w.config.LeaseDuration)
 	if err != nil {
 		return err

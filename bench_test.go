@@ -65,7 +65,7 @@ func benchmarkStoreLifecycle(b *testing.B, store Store) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i += batchSize {
 		count := minInt(batchSize, b.N-i)
-		for j := 0; j < count; j++ {
+		for j := range count {
 			jobNow := now.Add(time.Duration(i+j) * time.Nanosecond)
 			job := &Job{
 				ID:         fmt.Sprintf("job-%d", i+j),

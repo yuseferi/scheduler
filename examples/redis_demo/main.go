@@ -73,7 +73,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		payload, _ := json.Marshal(emailPayload{
 			To:       "team@example.com",
 			Template: "welcome",

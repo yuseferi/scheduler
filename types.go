@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"time"
 )
 
@@ -46,8 +47,8 @@ type Job struct {
 	MaxRetries     int               `json:"max_retries"`
 	LastError      string            `json:"last_error,omitempty"`
 	LeaseOwner     string            `json:"lease_owner,omitempty"`
-	LeaseExpiresAt time.Time         `json:"lease_expires_at,omitempty"`
-	LastFinishedAt time.Time         `json:"last_finished_at,omitempty"`
+	LeaseExpiresAt time.Time         `json:"lease_expires_at"`
+	LastFinishedAt time.Time         `json:"last_finished_at"`
 }
 
 // EnqueueOptions describes a job to be created by a Producer.
@@ -151,9 +152,7 @@ func cloneJob(job *Job) *Job {
 	}
 	if job.Metadata != nil {
 		out.Metadata = make(map[string]string, len(job.Metadata))
-		for k, v := range job.Metadata {
-			out.Metadata[k] = v
-		}
+		maps.Copy(out.Metadata, job.Metadata)
 	}
 	return &out
 }
