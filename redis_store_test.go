@@ -7,9 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net"
-	"os"
-	"os/exec"
 	"testing"
 	"time"
 
@@ -17,11 +14,11 @@ import (
 )
 
 func TestRedisStoreLifecycle(t *testing.T) {
-	addr, cleanup := startRedis(t)
+	addr, cleanup := startRedisContainer(t)
 	defer cleanup()
 
 	client := redis.NewClient(&redis.Options{Addr: addr})
-	store := NewRedisStore(client, "test-scheduler")
+	store := NewRedisStore(client, integrationPrefix(t, "scheduler"))
 
 	now := time.Now().UTC()
 	job := &Job{
@@ -56,11 +53,11 @@ func TestRedisStoreLifecycle(t *testing.T) {
 }
 
 func TestRedisStoreLeasesBatchOfJobs(t *testing.T) {
-	addr, cleanup := startRedis(t)
+	addr, cleanup := startRedisContainer(t)
 	defer cleanup()
 
 	client := redis.NewClient(&redis.Options{Addr: addr})
-	store := NewRedisStore(client, "test-scheduler-batch")
+	store := NewRedisStore(client, integrationPrefix(t, "scheduler-batch"))
 
 	now := time.Now().UTC()
 	for i := range 3 {
@@ -102,12 +99,12 @@ func TestRedisStoreLeasesBatchOfJobs(t *testing.T) {
 }
 
 func TestRedisStoreSupportsActiveAndDrainingVersions(t *testing.T) {
-	addr, cleanup := startRedis(t)
+	addr, cleanup := startRedisContainer(t)
 	defer cleanup()
 
 	client := redis.NewClient(&redis.Options{Addr: addr})
 	store := NewRedisStoreWithConfig(client, RedisConfig{
-		Prefix:        "test-scheduler-topology",
+		Prefix:        integrationPrefix(t, "scheduler-topology"),
 		Partitions:    2,
 		ActiveVersion: 1,
 	})
@@ -169,12 +166,12 @@ func TestRedisStoreSupportsActiveAndDrainingVersions(t *testing.T) {
 }
 
 func TestRedisStorePromoteAndCompleteQueueVersion(t *testing.T) {
-	addr, cleanup := startRedis(t)
+	addr, cleanup := startRedisContainer(t)
 	defer cleanup()
 
 	client := redis.NewClient(&redis.Options{Addr: addr})
 	store := NewRedisStoreWithConfig(client, RedisConfig{
-		Prefix:        "test-scheduler-migrate",
+		Prefix:        integrationPrefix(t, "scheduler-migrate"),
 		Partitions:    2,
 		ActiveVersion: 1,
 	})
@@ -203,11 +200,11 @@ func TestRedisStorePromoteAndCompleteQueueVersion(t *testing.T) {
 }
 
 func TestRedisStoreRenewsAndCompletesBatchLeases(t *testing.T) {
-	addr, cleanup := startRedis(t)
+	addr, cleanup := startRedisContainer(t)
 	defer cleanup()
 
 	client := redis.NewClient(&redis.Options{Addr: addr})
-	store := NewRedisStore(client, "test-scheduler-renew-complete")
+	store := NewRedisStore(client, integrationPrefix(t, "scheduler-renew-complete"))
 
 	now := time.Now().UTC()
 	for _, job := range []*Job{
@@ -328,12 +325,12 @@ func TestRedisStoreRenewsAndCompletesBatchLeases(t *testing.T) {
 }
 
 func TestRedisStoreTopologyValidationAndHelpers(t *testing.T) {
-	addr, cleanup := startRedis(t)
+	addr, cleanup := startRedisContainer(t)
 	defer cleanup()
 
 	client := redis.NewClient(&redis.Options{Addr: addr})
 	store := NewRedisStoreWithConfig(client, RedisConfig{
-		Prefix:        "test-scheduler-helpers",
+		Prefix:        integrationPrefix(t, "scheduler-helpers"),
 		Partitions:    4,
 		ActiveVersion: 2,
 	})
@@ -375,49 +372,7 @@ func seedRedisJobForVersion(ctx context.Context, store *RedisStore, job *Job) er
 	return err
 }
 
-func startRedis(t *testing.T) (string, func()) {
+func integrationPrefix(t *testing.T, base string) string {
 	t.Helper()
-	if addr := os.Getenv("REDIS_ADDR"); addr != "" {
-		client := redis.NewClient(&redis.Options{Addr: addr})
-		defer client.Close()
-		if err := client.Ping(context.Background()).Err(); err != nil {
-			t.Fatalf("ping redis at REDIS_ADDR=%s: %v", addr, err)
-		}
-		return addr, func() {}
-	}
-
-	if _, err := exec.LookPath("redis-server"); err != nil {
-		t.Skip("redis-server not found in PATH and REDIS_ADDR is not set")
-	}
-
-	dir := t.TempDir()
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("reserve redis port: %v", err)
-	}
-	port := listener.Addr().(*net.TCPAddr).Port
-	_ = listener.Close()
-	cmd := exec.Command("redis-server", "--save", "", "--appendonly", "no", "--port", fmt.Sprint(port), "--dir", dir)
-	if err := cmd.Start(); err != nil {
-		t.Fatalf("start redis-server: %v", err)
-	}
-	addr := fmt.Sprintf("127.0.0.1:%d", port)
-
-	deadline := time.Now().Add(3 * time.Second)
-	for time.Now().Before(deadline) {
-		client := redis.NewClient(&redis.Options{Addr: addr})
-		if err := client.Ping(context.Background()).Err(); err == nil {
-			_ = client.Close()
-			return addr, func() {
-				_ = cmd.Process.Kill()
-				_, _ = cmd.Process.Wait()
-			}
-		}
-		_ = client.Close()
-		time.Sleep(50 * time.Millisecond)
-	}
-	_ = cmd.Process.Kill()
-	_, _ = cmd.Process.Wait()
-	t.Fatalf("redis-server did not become ready on port %d", port)
-	return "", func() {}
+	return fmt.Sprintf("test-%s-%d", base, time.Now().UnixNano())
 }

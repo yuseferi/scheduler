@@ -712,16 +712,22 @@ go test ./...
 Redis integration test run:
 
 ```bash
-REDIS_ADDR=127.0.0.1:6379 go test -tags=integration ./...
+go test -tags=integration ./...
 ```
 
 Combined coverage run used in CI:
 
 ```bash
-REDIS_ADDR=127.0.0.1:6379 go test -tags=integration ./... -coverprofile=coverage.out
+go test -tags=integration ./... -coverprofile=coverage.out
 ```
 
-If `REDIS_ADDR` is not set, the integration tests will try to launch a local `redis-server`. If neither is available, those integration tests are skipped.
+Integration tests do not connect to an already-running Redis instance. They use `testcontainers-go` to start an isolated ephemeral Redis just for the test run.
+
+Local prerequisites for integration tests:
+
+- Docker or another compatible container runtime available to `testcontainers-go`
+
+If no compatible container runtime is available, the Redis integration tests are skipped.
 
 Run the Redis benchmarks only:
 

@@ -11,10 +11,15 @@ import (
 
 // Metrics receives worker lifecycle events for observability integrations.
 type Metrics interface {
+	// RecordEnqueue reports that a job was created.
 	RecordEnqueue(context.Context, *Job)
+	// RecordLease reports that a worker leased a job for execution.
 	RecordLease(context.Context, *Job)
+	// RecordSuccess reports a successful job completion and execution latency.
 	RecordSuccess(context.Context, *Job, time.Duration)
+	// RecordFailure reports a failed job completion and execution latency.
 	RecordFailure(context.Context, *Job, error, time.Duration)
+	// RecordRetry reports that a failed job was scheduled for another attempt.
 	RecordRetry(context.Context, *Job, time.Duration)
 }
 
