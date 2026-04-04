@@ -1,0 +1,24 @@
+redis_store_test.go
+  94b6560eb775646c 17,21,56,60,102,107,169,174,203,207,328,333,375,377
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.5",
+  "base_commit_sha": "069e7abcbb790f1d011dae7b5de25487cfe17ee8",
+  "prompts": {
+    "94b6560eb775646c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019d5557-3a6a-7d30-8751-914cd62bdb41",
+        "model": "gpt-5.4"
+      },
+      "human_author": "Yusef Mohamadi",
+      "messages": [],
+      "total_additions": 64,
+      "total_deletions": 109,
+      "accepted_lines": 17,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/4ace439e75ecf18d74d001ac4f250d71d6a0c2a0e175ddda11984e45861e330d"
+    }
+  }
+}
