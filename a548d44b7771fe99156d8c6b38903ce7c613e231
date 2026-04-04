@@ -1,0 +1,30 @@
+redis_store_unit_test.go
+  94b6560eb775646c 30-64
+.github/workflows/ci.yml
+  94b6560eb775646c 38
+README.md
+  94b6560eb775646c 16,288,290,722,731,762-775
+Taskfile.yml
+  94b6560eb775646c 53,56,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.5",
+  "base_commit_sha": "a548d44b7771fe99156d8c6b38903ce7c613e231",
+  "prompts": {
+    "94b6560eb775646c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019d5557-3a6a-7d30-8751-914cd62bdb41",
+        "model": "gpt-5.4"
+      },
+      "human_author": "Yusef Mohamadi",
+      "messages": [],
+      "total_additions": 58,
+      "total_deletions": 9,
+      "accepted_lines": 58,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/aeb88cab331bbdac43c40ed47e6e16ab0530a2b84301d1f367cde096eaab2e42"
+    }
+  }
+}
