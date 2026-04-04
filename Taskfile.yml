@@ -42,6 +42,11 @@ tasks:
     cmds:
       - go test ./...
 
+  cover:
+    desc: Run tests with coverage output
+    cmds:
+      - go test ./... -coverprofile=coverage.out
+
   test-race:
     desc: Run tests with the race detector enabled
     cmds:

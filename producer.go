@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// Producer creates jobs in the configured scheduler store.
 type Producer struct {
 	store  Store
 	config ProducerConfig
@@ -12,6 +13,7 @@ type Producer struct {
 	idgen  func() string
 }
 
+// NewProducer creates a Producer using the provided store and configuration.
 func NewProducer(store Store, config ProducerConfig) (*Producer, error) {
 	if store == nil {
 		return nil, ErrStoreRequired
@@ -27,6 +29,7 @@ func NewProducer(store Store, config ProducerConfig) (*Producer, error) {
 	}, nil
 }
 
+// Enqueue creates and persists a new delayed job using the provided options.
 func (p *Producer) Enqueue(ctx context.Context, opts EnqueueOptions) (*Job, error) {
 	now := p.now().UTC()
 	if opts.Queue == "" {

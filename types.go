@@ -9,17 +9,25 @@ import (
 	"time"
 )
 
+// JobState describes the lifecycle state of a job.
 type JobState string
 
 const (
+	// JobStateScheduled indicates a job is waiting for its run_at time.
 	JobStateScheduled JobState = "scheduled"
-	JobStateReady     JobState = "ready"
-	JobStateLeased    JobState = "leased"
+	// JobStateReady indicates a job is available to be leased by a worker.
+	JobStateReady JobState = "ready"
+	// JobStateLeased indicates a worker currently owns the job lease.
+	JobStateLeased JobState = "leased"
+	// JobStateRetryWait indicates a job is waiting for its retry backoff window.
 	JobStateRetryWait JobState = "retry_wait"
+	// JobStateSucceeded indicates a job completed successfully.
 	JobStateSucceeded JobState = "succeeded"
-	JobStateDead      JobState = "dead"
+	// JobStateDead indicates a job exhausted retries and will not be retried automatically.
+	JobStateDead JobState = "dead"
 )
 
+// Job is the persisted unit of work handled by the scheduler.
 type Job struct {
 	ID             string            `json:"id"`
 	Queue          string            `json:"queue"`
@@ -42,6 +50,7 @@ type Job struct {
 	LastFinishedAt time.Time         `json:"last_finished_at,omitempty"`
 }
 
+// EnqueueOptions describes a job to be created by a Producer.
 type EnqueueOptions struct {
 	ID             string
 	Queue          string
@@ -54,6 +63,7 @@ type EnqueueOptions struct {
 	MaxRetries     int
 }
 
+// Validate verifies enqueue options before a job is created.
 func (o EnqueueOptions) Validate(now time.Time) error {
 	if o.Type == "" {
 		return errors.New("type is required")
@@ -76,6 +86,7 @@ func (o EnqueueOptions) Validate(now time.Time) error {
 	return nil
 }
 
+// RetryPolicy controls retry backoff timing and attempt limits.
 type RetryPolicy struct {
 	MaxRetries     int
 	InitialBackoff time.Duration
@@ -83,6 +94,7 @@ type RetryPolicy struct {
 	Multiplier     float64
 }
 
+// Validate verifies that the retry policy is internally consistent.
 func (p RetryPolicy) Validate() error {
 	if p.MaxRetries < 0 {
 		return errors.New("max retries must be >= 0")
@@ -99,6 +111,7 @@ func (p RetryPolicy) Validate() error {
 	return nil
 }
 
+// Backoff returns the retry delay for the given attempt count.
 func (p RetryPolicy) Backoff(attempt int) time.Duration {
 	if attempt <= 0 {
 		return p.InitialBackoff
@@ -117,8 +130,10 @@ func (p RetryPolicy) Backoff(attempt int) time.Duration {
 	return d
 }
 
+// Handler processes a leased job.
 type Handler func(context.Context, *Job) error
 
+// Lease describes temporary ownership of a job by a worker.
 type Lease struct {
 	Job            *Job
 	LeaseID        string

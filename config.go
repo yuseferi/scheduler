@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// ProducerConfig configures default values applied by a Producer when enqueueing jobs.
 type ProducerConfig struct {
 	DefaultQueue       string
 	DefaultMaxRetries  int
@@ -12,6 +13,7 @@ type ProducerConfig struct {
 	DefaultRetryPolicy RetryPolicy
 }
 
+// DefaultProducerConfig returns a production-friendly default producer configuration.
 func DefaultProducerConfig() ProducerConfig {
 	return ProducerConfig{
 		DefaultQueue:      "default",
@@ -26,6 +28,7 @@ func DefaultProducerConfig() ProducerConfig {
 	}
 }
 
+// Validate verifies that the producer configuration is internally consistent.
 func (c ProducerConfig) Validate() error {
 	if c.DefaultQueue == "" {
 		return errors.New("default queue is required")
@@ -39,6 +42,7 @@ func (c ProducerConfig) Validate() error {
 	return c.DefaultRetryPolicy.Validate()
 }
 
+// WorkerConfig controls worker batching, concurrency, polling, leasing, and retries.
 type WorkerConfig struct {
 	WorkerID          string
 	Queues            []string
@@ -52,6 +56,7 @@ type WorkerConfig struct {
 	RetryPolicy       RetryPolicy
 }
 
+// DefaultWorkerConfig returns a worker configuration with balanced defaults for general use.
 func DefaultWorkerConfig(workerID string) WorkerConfig {
 	return WorkerConfig{
 		WorkerID:          workerID,
@@ -72,6 +77,7 @@ func DefaultWorkerConfig(workerID string) WorkerConfig {
 	}
 }
 
+// Validate verifies that the worker configuration is internally consistent.
 func (c WorkerConfig) Validate() error {
 	if c.WorkerID == "" {
 		return errors.New("worker id is required")

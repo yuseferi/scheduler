@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yuseferi/scheduler"
+	"github.com/yueferi/scheduler"
 )
 
 func TestWorkerProcessesDelayedJob(t *testing.T) {

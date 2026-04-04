@@ -7,6 +7,7 @@ import (
 	"time"
 )
 
+// MemoryStore is an in-memory Store implementation for tests and local development.
 type MemoryStore struct {
 	mu          sync.Mutex
 	jobs        map[string]*Job
@@ -14,6 +15,7 @@ type MemoryStore struct {
 	leaseIDs    map[string]string
 }
 
+// NewMemoryStore creates an empty in-memory scheduler store.
 func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{
 		jobs:        make(map[string]*Job),
@@ -22,6 +24,7 @@ func NewMemoryStore() *MemoryStore {
 	}
 }
 
+// Enqueue stores a new job in memory.
 func (s *MemoryStore) Enqueue(_ context.Context, job *Job) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -38,6 +41,7 @@ func (s *MemoryStore) Enqueue(_ context.Context, job *Job) error {
 	return nil
 }
 
+// PromoteDueJobs moves due jobs from scheduled or retry_wait to ready.
 func (s *MemoryStore) PromoteDueJobs(_ context.Context, queues []string, now time.Time, limit int) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -55,6 +59,7 @@ func (s *MemoryStore) PromoteDueJobs(_ context.Context, queues []string, now tim
 	return count, nil
 }
 
+// LeaseJobs leases ready jobs to the given worker.
 func (s *MemoryStore) LeaseJobs(_ context.Context, queues []string, workerID string, now time.Time, limit int, leaseDuration time.Duration) ([]*Lease, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -83,10 +88,12 @@ func (s *MemoryStore) LeaseJobs(_ context.Context, queues []string, workerID str
 	return leases, nil
 }
 
+// RenewLease renews a single lease by delegating to RenewLeases.
 func (s *MemoryStore) RenewLease(_ context.Context, jobID, leaseID string, now time.Time, leaseDuration time.Duration) error {
 	return s.RenewLeases(context.Background(), []LeaseRenewal{{JobID: jobID, LeaseID: leaseID}}, now, leaseDuration)
 }
 
+// RenewLeases renews multiple active leases in memory.
 func (s *MemoryStore) RenewLeases(_ context.Context, renewals []LeaseRenewal, now time.Time, leaseDuration time.Duration) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -104,10 +111,12 @@ func (s *MemoryStore) RenewLeases(_ context.Context, renewals []LeaseRenewal, no
 	return nil
 }
 
+// Ack marks a single leased job as successful by delegating to CompleteLeases.
 func (s *MemoryStore) Ack(_ context.Context, jobID, leaseID string, now time.Time) error {
 	return s.CompleteLeases(context.Background(), []LeaseCompletion{{JobID: jobID, LeaseID: leaseID, FinishedAt: now}})
 }
 
+// CompleteLeases applies the final outcomes for multiple leased jobs.
 func (s *MemoryStore) CompleteLeases(_ context.Context, completions []LeaseCompletion) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -138,6 +147,7 @@ func (s *MemoryStore) CompleteLeases(_ context.Context, completions []LeaseCompl
 	return nil
 }
 
+// Fail marks a single leased job as failed by delegating to CompleteLeases.
 func (s *MemoryStore) Fail(_ context.Context, jobID, leaseID string, now, retryAt time.Time, failure string, dead bool) error {
 	return s.CompleteLeases(context.Background(), []LeaseCompletion{{
 		JobID:      jobID,
@@ -149,6 +159,7 @@ func (s *MemoryStore) Fail(_ context.Context, jobID, leaseID string, now, retryA
 	}})
 }
 
+// RecoverExpiredLeases returns expired leases back to the ready state.
 func (s *MemoryStore) RecoverExpiredLeases(_ context.Context, queues []string, now time.Time, limit int) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -169,6 +180,7 @@ func (s *MemoryStore) RecoverExpiredLeases(_ context.Context, queues []string, n
 	return count, nil
 }
 
+// Stats returns queue-level job counts grouped by state.
 func (s *MemoryStore) Stats(_ context.Context, queues []string) ([]Stats, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

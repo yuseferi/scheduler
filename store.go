@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// Stats contains queue-level job counts grouped by lifecycle state.
 type Stats struct {
 	Queue     string
 	Scheduled int64
@@ -15,11 +16,13 @@ type Stats struct {
 	Dead      int64
 }
 
+// LeaseRenewal identifies a leased job that should have its lease extended.
 type LeaseRenewal struct {
 	JobID   string
 	LeaseID string
 }
 
+// LeaseCompletion describes the final outcome for a leased job.
 type LeaseCompletion struct {
 	JobID      string
 	LeaseID    string
@@ -29,6 +32,7 @@ type LeaseCompletion struct {
 	Dead       bool
 }
 
+// Store defines the persistence contract used by producers and workers.
 type Store interface {
 	Enqueue(context.Context, *Job) error
 	PromoteDueJobs(context.Context, []string, time.Time, int) (int, error)

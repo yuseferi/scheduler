@@ -13,6 +13,7 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// RedisStore is a Redis-backed Store implementation with batched coordination operations.
 type RedisStore struct {
 	client         *redis.Client
 	prefix         string
@@ -20,6 +21,7 @@ type RedisStore struct {
 	partitions     int
 }
 
+// RedisConfig configures the Redis-backed store.
 type RedisConfig struct {
 	Prefix          string
 	Partitions      int
@@ -27,17 +29,20 @@ type RedisConfig struct {
 	DrainingVersion []QueueVersionConfig
 }
 
+// QueueVersionConfig describes a versioned queue layout and its partition count.
 type QueueVersionConfig struct {
 	Version    int
 	Partitions int
 	Status     string
 }
 
+// QueueTopology describes the active and draining versions for a logical queue.
 type QueueTopology struct {
 	Active   QueueVersionConfig
 	Draining []QueueVersionConfig
 }
 
+// DrainingVersionNumbers returns the draining queue versions in ascending order.
 func (q QueueTopology) DrainingVersionNumbers() []int {
 	out := make([]int, 0, len(q.Draining))
 	for _, version := range q.Draining {
@@ -126,10 +131,12 @@ end
 return recovered
 `)
 
+// NewRedisStore creates a Redis store with a default single-version topology.
 func NewRedisStore(client *redis.Client, prefix string) *RedisStore {
 	return NewRedisStoreWithConfig(client, RedisConfig{Prefix: prefix, Partitions: 1, ActiveVersion: 1})
 }
 
+// NewRedisStoreWithConfig creates a Redis store with explicit topology defaults.
 func NewRedisStoreWithConfig(client *redis.Client, cfg RedisConfig) *RedisStore {
 	if cfg.Prefix == "" {
 		cfg.Prefix = "scheduler"
@@ -148,6 +155,7 @@ func NewRedisStoreWithConfig(client *redis.Client, cfg RedisConfig) *RedisStore 
 	}
 }
 
+// ConfigureQueue writes queue topology metadata for a logical queue.
 func (s *RedisStore) ConfigureQueue(ctx context.Context, queue string, active QueueVersionConfig, draining []QueueVersionConfig) error {
 	if active.Version <= 0 {
 		return errors.New("active version must be > 0")
@@ -182,10 +190,12 @@ func (s *RedisStore) ConfigureQueue(ctx context.Context, queue string, active Qu
 	return err
 }
 
+// QueueTopology returns the active and draining topology for a logical queue.
 func (s *RedisStore) QueueTopology(ctx context.Context, queue string) (QueueTopology, error) {
 	return s.ensureQueueTopology(ctx, queue)
 }
 
+// PromoteQueueVersion activates a new queue version and marks the previous active version as draining.
 func (s *RedisStore) PromoteQueueVersion(ctx context.Context, queue string, nextVersion QueueVersionConfig) (QueueTopology, error) {
 	current, err := s.ensureQueueTopology(ctx, queue)
 	if err != nil {
@@ -208,6 +218,7 @@ func (s *RedisStore) PromoteQueueVersion(ctx context.Context, queue string, next
 	return s.ensureQueueTopology(ctx, queue)
 }
 
+// CompleteDrainingVersion removes a drained queue version from queue topology metadata.
 func (s *RedisStore) CompleteDrainingVersion(ctx context.Context, queue string, version int) (QueueTopology, error) {
 	topology, err := s.ensureQueueTopology(ctx, queue)
 	if err != nil {
@@ -237,6 +248,7 @@ func (s *RedisStore) CompleteDrainingVersion(ctx context.Context, queue string, 
 	return s.ensureQueueTopology(ctx, queue)
 }
 
+// Enqueue stores a new job in Redis using the active queue topology.
 func (s *RedisStore) Enqueue(ctx context.Context, job *Job) error {
 	topology, err := s.ensureQueueTopology(ctx, job.Queue)
 	if err != nil {
@@ -272,6 +284,7 @@ func (s *RedisStore) Enqueue(ctx context.Context, job *Job) error {
 	return nil
 }
 
+// PromoteDueJobs moves due jobs from scheduled or retry_wait to ready across queue versions.
 func (s *RedisStore) PromoteDueJobs(ctx context.Context, queues []string, now time.Time, limit int) (int, error) {
 	moved := 0
 	for _, queue := range queues {
@@ -316,6 +329,7 @@ func (s *RedisStore) PromoteDueJobs(ctx context.Context, queues []string, now ti
 	return moved, nil
 }
 
+// LeaseJobs leases ready jobs from Redis across active and draining queue versions.
 func (s *RedisStore) LeaseJobs(ctx context.Context, queues []string, workerID string, now time.Time, limit int, leaseDuration time.Duration) ([]*Lease, error) {
 	var leases []*Lease
 	for _, queue := range queues {
@@ -366,10 +380,12 @@ func (s *RedisStore) LeaseJobs(ctx context.Context, queues []string, workerID st
 	return leases, nil
 }
 
+// RenewLease renews a single lease by delegating to RenewLeases.
 func (s *RedisStore) RenewLease(ctx context.Context, jobID, leaseID string, now time.Time, leaseDuration time.Duration) error {
 	return s.RenewLeases(ctx, []LeaseRenewal{{JobID: jobID, LeaseID: leaseID}}, now, leaseDuration)
 }
 
+// RenewLeases renews multiple active leases in Redis.
 func (s *RedisStore) RenewLeases(ctx context.Context, renewals []LeaseRenewal, now time.Time, leaseDuration time.Duration) error {
 	if len(renewals) == 0 {
 		return nil
@@ -409,10 +425,12 @@ func (s *RedisStore) RenewLeases(ctx context.Context, renewals []LeaseRenewal, n
 	return err
 }
 
+// Ack marks a single leased job as successful by delegating to CompleteLeases.
 func (s *RedisStore) Ack(ctx context.Context, jobID, leaseID string, now time.Time) error {
 	return s.CompleteLeases(ctx, []LeaseCompletion{{JobID: jobID, LeaseID: leaseID, FinishedAt: now}})
 }
 
+// CompleteLeases applies the final outcomes for multiple leased jobs in Redis.
 func (s *RedisStore) CompleteLeases(ctx context.Context, completions []LeaseCompletion) error {
 	if len(completions) == 0 {
 		return nil
@@ -466,6 +484,7 @@ func (s *RedisStore) CompleteLeases(ctx context.Context, completions []LeaseComp
 	return err
 }
 
+// Fail marks a single leased job as failed by delegating to CompleteLeases.
 func (s *RedisStore) Fail(ctx context.Context, jobID, leaseID string, now, retryAt time.Time, failure string, dead bool) error {
 	return s.CompleteLeases(ctx, []LeaseCompletion{{
 		JobID:      jobID,
@@ -477,6 +496,7 @@ func (s *RedisStore) Fail(ctx context.Context, jobID, leaseID string, now, retry
 	}})
 }
 
+// RecoverExpiredLeases returns expired leases back to the ready state across queue versions.
 func (s *RedisStore) RecoverExpiredLeases(ctx context.Context, queues []string, now time.Time, limit int) (int, error) {
 	recovered := 0
 	for _, queue := range queues {
@@ -513,6 +533,7 @@ func (s *RedisStore) RecoverExpiredLeases(ctx context.Context, queues []string, 
 	return recovered, nil
 }
 
+// Stats returns queue-level job counts grouped by state across queue versions.
 func (s *RedisStore) Stats(ctx context.Context, queues []string) ([]Stats, error) {
 	out := make([]Stats, 0, len(queues))
 	for _, queue := range queues {

@@ -9,6 +9,7 @@ import (
 	"time"
 )
 
+// Metrics receives worker lifecycle events for observability integrations.
 type Metrics interface {
 	RecordEnqueue(context.Context, *Job)
 	RecordLease(context.Context, *Job)
@@ -17,14 +18,25 @@ type Metrics interface {
 	RecordRetry(context.Context, *Job, time.Duration)
 }
 
+// NopMetrics discards all metric events.
 type NopMetrics struct{}
 
-func (NopMetrics) RecordEnqueue(context.Context, *Job)                       {}
-func (NopMetrics) RecordLease(context.Context, *Job)                         {}
-func (NopMetrics) RecordSuccess(context.Context, *Job, time.Duration)        {}
-func (NopMetrics) RecordFailure(context.Context, *Job, error, time.Duration) {}
-func (NopMetrics) RecordRetry(context.Context, *Job, time.Duration)          {}
+// RecordEnqueue implements Metrics and discards the event.
+func (NopMetrics) RecordEnqueue(context.Context, *Job) {}
 
+// RecordLease implements Metrics and discards the event.
+func (NopMetrics) RecordLease(context.Context, *Job) {}
+
+// RecordSuccess implements Metrics and discards the event.
+func (NopMetrics) RecordSuccess(context.Context, *Job, time.Duration) {}
+
+// RecordFailure implements Metrics and discards the event.
+func (NopMetrics) RecordFailure(context.Context, *Job, error, time.Duration) {}
+
+// RecordRetry implements Metrics and discards the event.
+func (NopMetrics) RecordRetry(context.Context, *Job, time.Duration) {}
+
+// Worker executes leased jobs from a scheduler store using registered handlers.
 type Worker struct {
 	store    Store
 	config   WorkerConfig
@@ -47,6 +59,7 @@ type leaseResult struct {
 	finished time.Time
 }
 
+// NewWorker creates a Worker using the provided store, configuration, logger, and metrics sink.
 func NewWorker(store Store, config WorkerConfig, logger *slog.Logger, metrics Metrics) (*Worker, error) {
 	if store == nil {
 		return nil, errors.New("store is required")
@@ -71,10 +84,12 @@ func NewWorker(store Store, config WorkerConfig, logger *slog.Logger, metrics Me
 	}, nil
 }
 
+// Handle registers a handler for a job type.
 func (w *Worker) Handle(jobType string, handler Handler) {
 	w.handlers[jobType] = handler
 }
 
+// Start runs the worker loop until the context is canceled.
 func (w *Worker) Start(ctx context.Context) error {
 	w.completions = make(chan leaseResult, w.config.MaxInFlight*2)
 	pollTicker := time.NewTicker(w.config.PollInterval)

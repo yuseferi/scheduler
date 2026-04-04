@@ -8,6 +8,13 @@
   <img src="assets/scheduler-hero.svg" alt="scheduler hero" width="100%" />
 </p>
 
+<p align="center">
+  <a href="https://pkg.go.dev/github.com/yueferi/scheduler"><img src="https://pkg.go.dev/badge/github.com/yueferi/scheduler.svg" alt="Go Reference" /></a>
+  <a href="https://goreportcard.com/report/github.com/yueferi/scheduler"><img src="https://goreportcard.com/badge/github.com/yueferi/scheduler" alt="Go Report Card" /></a>
+  <a href="https://codecov.io/gh/yueferi/scheduler"><img src="https://codecov.io/gh/yueferi/scheduler/branch/main/graph/badge.svg" alt="Codecov" /></a>
+  <a href="https://github.com/yueferi/scheduler/actions/workflows/ci.yml"><img src="https://github.com/yueferi/scheduler/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
+
 `scheduler` is a Go library for reliable distributed delayed-job execution with Redis as the first production backend.
 
 It is designed for systems that need:
@@ -135,38 +142,38 @@ That makes repartitioning safer because a running system can keep draining old q
 
 ## 🗂 Project Layout
 
-- [producer.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/producer.go)
+- [producer.go](producer.go)
   Producer API
-- [runtime.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/runtime.go)
+- [runtime.go](runtime.go)
   Worker runtime, batching, lease tracking
-- [store.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/store.go)
+- [store.go](store.go)
   Storage abstraction
-- [memory_store.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/memory_store.go)
+- [memory_store.go](memory_store.go)
   In-memory backend
-- [redis_store.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/redis_store.go)
+- [redis_store.go](redis_store.go)
   Redis backend with batching and partitions
-- [bench_test.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/bench_test.go)
+- [bench_test.go](bench_test.go)
   Store and worker benchmarks
-- [examples/redis_demo/main.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/examples/redis_demo/main.go)
+- [examples/redis_demo/main.go](examples/redis_demo/main.go)
   End-to-end Redis demo with producer and worker
-- [examples/redis_migration/main.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/examples/redis_migration/main.go)
+- [examples/redis_migration/main.go](examples/redis_migration/main.go)
   Queue topology migration utility
-- [assets/logo.svg](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/assets/logo.svg)
+- [assets/logo.svg](assets/logo.svg)
   Primary project logo
-- [assets/scheduler-hero.svg](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/assets/scheduler-hero.svg)
+- [assets/scheduler-hero.svg](assets/scheduler-hero.svg)
   README hero artwork
-- [assets/scheduler-flow.svg](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/assets/scheduler-flow.svg)
+- [assets/scheduler-flow.svg](assets/scheduler-flow.svg)
   Lifecycle diagram artwork
 
 ## 📥 Installation
 
 ```bash
-go get github.com/yuseferi/scheduler
+go get github.com/yueferi/scheduler
 ```
 
 The project targets **Go 1.26+**.
 
-If you want the repo task runner used by many Go projects, this repository now includes a [`Taskfile.yml`](/Users/yusef.mohamadi/devdesktop/go-scheduler/Taskfile.yml) for [Task](https://taskfile.dev/). You can install Task from the official project, for example:
+If you want the repo task runner used by many Go projects, this repository now includes a [`Taskfile.yml`](Taskfile.yml) for [Task](https://taskfile.dev/). You can install Task from the official project, for example:
 
 ```bash
 brew install go-task
@@ -193,7 +200,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/yuseferi/scheduler"
+	"github.com/yueferi/scheduler"
 )
 
 func main() {
@@ -254,6 +261,7 @@ task check
 task ci
 task demo
 task bench-short
+task cover
 ```
 
 Useful tasks included in this repository:
@@ -270,6 +278,8 @@ Useful tasks included in this repository:
   Run the full test suite
 - `task test-race`
   Run tests with the race detector
+- `task cover`
+  Run tests with coverage output
 - `task bench`
   Run the benchmark suite
 - `task bench-short`
@@ -340,7 +350,7 @@ import (
 	"log/slog"
 
 	"github.com/redis/go-redis/v9"
-	"github.com/yuseferi/scheduler"
+	"github.com/yueferi/scheduler"
 )
 
 func NewRedisScheduler(workerID string) (*scheduler.Producer, *scheduler.Worker, error) {
@@ -436,7 +446,7 @@ worker.Handle("order.confirmation.send", func(ctx context.Context, job *schedule
 
 ## 🧪 Try The Redis Demo
 
-There is a runnable demo at [examples/redis_demo/main.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/examples/redis_demo/main.go).
+There is a runnable demo at [examples/redis_demo/main.go](examples/redis_demo/main.go).
 
 Start Redis locally, then run:
 
@@ -616,7 +626,7 @@ Versioned queue topology avoids that by:
 
 ### CLI example
 
-The repository includes a runnable example at [examples/redis_migration/main.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/examples/redis_migration/main.go).
+The repository includes a runnable example at [examples/redis_migration/main.go](examples/redis_migration/main.go).
 
 Inspect current topology:
 
@@ -650,7 +660,7 @@ go run ./examples/redis_migration complete \
 
 ## 📊 Benchmarks
 
-The project includes two main benchmark groups in [bench_test.go](/Users/yuseferi.mohamadi/devdesktop/go-scheduler/bench_test.go):
+The project includes two main benchmark groups in [bench_test.go](bench_test.go):
 
 - `BenchmarkStoreLifecycle`
   Measures enqueue -> promote -> lease -> renew -> complete
