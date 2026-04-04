@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://pkg.go.dev/github.com/yuseferi/scheduler"><img src="https://pkg.go.dev/badge/github.com/yuseferi/scheduler.svg" alt="Go Reference" /></a>
-  <a href="https://goreportcard.com/report/github.com/yuseferi/scheduler"><img src="https://goreportcard.com/badge/github.com/yuseferi/scheduler" alt="Go Report Card" /></a>
+  <a href="https://pkg.go.dev/github.com/yueferi/scheduler"><img src="https://pkg.go.dev/badge/github.com/yueferi/scheduler.svg" alt="Go Reference" /></a>
+  <a href="https://goreportcard.com/report/github.com/yueferi/scheduler"><img src="https://goreportcard.com/badge/github.com/yueferi/scheduler" alt="Go Report Card" /></a>
   <a href="https://codecov.io/gh/yueferi/scheduler"><img src="https://codecov.io/gh/yueferi/scheduler/branch/main/graph/badge.svg" alt="Codecov" /></a>
-  <a href="https://github.com/yuseferi/scheduler/actions/workflows/ci.yml"><img src="https://github.com/yuseferi/scheduler/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/yueferi/scheduler/actions/workflows/ci.yml"><img src="https://github.com/yueferi/scheduler/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 `scheduler` is a Go library for reliable distributed delayed-job execution with Redis as the first production backend.
@@ -168,7 +168,7 @@ That makes repartitioning safer because a running system can keep draining old q
 ## 📥 Installation
 
 ```bash
-go get github.com/yuseferi/scheduler
+go get github.com/yueferi/scheduler
 ```
 
 The project targets **Go 1.26+**.
@@ -200,7 +200,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/yuseferi/scheduler"
+	"github.com/yueferi/scheduler"
 )
 
 func main() {
@@ -262,6 +262,7 @@ task ci
 task demo
 task bench-short
 task cover
+task test-integration
 ```
 
 Useful tasks included in this repository:
@@ -275,11 +276,17 @@ Useful tasks included in this repository:
 - `task lint`
   Run the basic lint suite (`fmt-check` + `vet`)
 - `task test`
-  Run the full test suite
+  Run the default unit-focused test suite
+- `task test-integration`
+  Run the Redis-backed integration suite with `-tags=integration`
 - `task test-race`
-  Run tests with the race detector
+  Run unit-focused tests with the race detector
+- `task test-race-integration`
+  Run unit + Redis integration tests with the race detector
 - `task cover`
-  Run tests with coverage output
+  Run unit-focused tests with coverage output
+- `task cover-integration`
+  Run unit + Redis integration tests with coverage output
 - `task bench`
   Run the benchmark suite
 - `task bench-short`
@@ -350,7 +357,7 @@ import (
 	"log/slog"
 
 	"github.com/redis/go-redis/v9"
-	"github.com/yuseferi/scheduler"
+	"github.com/yueferi/scheduler"
 )
 
 func NewRedisScheduler(workerID string) (*scheduler.Producer, *scheduler.Worker, error) {
@@ -694,11 +701,27 @@ go test -run '^$' -bench 'Benchmark(StoreLifecycle|WorkerThroughput)' -benchtime
 
 ## ✅ Testing
 
-Run the full test suite:
+The repository now separates unit-style tests from Redis-backed integration tests.
+
+Default local test run:
 
 ```bash
 go test ./...
 ```
+
+Redis integration test run:
+
+```bash
+REDIS_ADDR=127.0.0.1:6379 go test -tags=integration ./...
+```
+
+Combined coverage run used in CI:
+
+```bash
+REDIS_ADDR=127.0.0.1:6379 go test -tags=integration ./... -coverprofile=coverage.out
+```
+
+If `REDIS_ADDR` is not set, the integration tests will try to launch a local `redis-server`. If neither is available, those integration tests are skipped.
 
 Run the Redis benchmarks only:
 

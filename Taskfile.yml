@@ -38,19 +38,34 @@ tasks:
       - vet
 
   test:
-    desc: Run the full test suite
+    desc: Run the default unit-focused test suite
     cmds:
       - go test ./...
 
+  test-integration:
+    desc: Run Redis-backed integration tests
+    cmds:
+      - go test -tags=integration ./...
+
   cover:
-    desc: Run tests with coverage output
+    desc: Run unit-focused tests with coverage output
     cmds:
       - go test ./... -coverprofile=coverage.out
 
+  cover-integration:
+    desc: Run unit + integration tests with coverage output
+    cmds:
+      - go test -tags=integration ./... -coverprofile=coverage.out
+
   test-race:
-    desc: Run tests with the race detector enabled
+    desc: Run unit-focused tests with the race detector enabled
     cmds:
       - go test -race ./...
+
+  test-race-integration:
+    desc: Run unit + integration tests with the race detector enabled
+    cmds:
+      - go test -tags=integration -race ./...
 
   bench:
     desc: Run the full benchmark suite
@@ -78,7 +93,8 @@ tasks:
     deps:
       - lint
       - test
-      - test-race
+      - test-integration
+      - test-race-integration
 
   demo:
     desc: Run the Redis-backed demo worker and producer

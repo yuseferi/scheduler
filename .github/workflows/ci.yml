@@ -10,6 +10,16 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -31,11 +41,18 @@ jobs:
       - name: Run go vet
         run: go vet ./...
 
-      - name: Run tests with coverage
-        run: go test ./... -coverprofile=coverage.out
+      - name: Run unit tests
+        run: go test ./...
 
-      - name: Run race tests
-        run: go test -race ./...
+      - name: Run integration tests with coverage
+        env:
+          REDIS_ADDR: 127.0.0.1:6379
+        run: go test -tags=integration ./... -coverprofile=coverage.out
+
+      - name: Run integration race tests
+        env:
+          REDIS_ADDR: 127.0.0.1:6379
+        run: go test -tags=integration -race ./...
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v5

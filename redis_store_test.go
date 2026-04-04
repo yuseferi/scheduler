@@ -1,3 +1,6 @@
+//go:build integration
+// +build integration
+
 package scheduler
 
 import (
@@ -5,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"os"
 	"os/exec"
 	"testing"
 	"time"
@@ -354,54 +358,6 @@ func TestRedisStoreTopologyValidationAndHelpers(t *testing.T) {
 	if err := store.ConfigureQueue(context.Background(), "broken", QueueVersionConfig{Version: 1}, nil); err == nil {
 		t.Fatal("expected invalid partition error")
 	}
-
-	if store.partitionFor("job-1", 1) != 0 {
-		t.Fatal("single partition should always map to zero")
-	}
-	if store.partitionFor("job-1", 4) < 0 || store.partitionFor("job-1", 4) >= 4 {
-		t.Fatal("partition should be within range")
-	}
-
-	rawJob, err := marshalJob(&Job{
-		ID:           "job-marshal",
-		Queue:        "default",
-		QueueVersion: 2,
-		Partition:    3,
-		Type:         "demo",
-		Payload:      []byte(`{"ok":true}`),
-		Metadata:     map[string]string{"env": "test"},
-		State:        JobStateReady,
-		RunAt:        nowish(),
-		CreatedAt:    nowish(),
-		UpdatedAt:    nowish(),
-		Timeout:      time.Second,
-		MaxRetries:   3,
-	})
-	if err != nil {
-		t.Fatalf("marshal job: %v", err)
-	}
-	job, err := unmarshalJob(mapStringAnyToString(rawJob))
-	if err != nil {
-		t.Fatalf("unmarshal job: %v", err)
-	}
-	if job.QueueVersion != 2 || job.Partition != 3 || string(job.Payload) != `{"ok":true}` {
-		t.Fatalf("unexpected unmarshaled job: %+v", job)
-	}
-	if _, err := unmarshalJob(map[string]string{"metadata": "{bad"}); err == nil {
-		t.Fatal("expected invalid metadata error")
-	}
-	if parseTime("") != (time.Time{}) {
-		t.Fatal("expected empty parse time to return zero time")
-	}
-	if formatTime(time.Time{}) != "" {
-		t.Fatal("expected zero time to format as empty string")
-	}
-	if score(time.Unix(2, 0).UTC()) != 2 {
-		t.Fatalf("expected second-based score, got %v", score(time.Unix(2, 0).UTC()))
-	}
-	if makeLeasePrefix("worker-1", time.Unix(2, 5).UTC()) == "" || jobLeaseID("worker-1", "job-1", time.Unix(2, 5).UTC()) == "" {
-		t.Fatal("expected lease helpers to return non-empty values")
-	}
 }
 
 func seedRedisJobForVersion(ctx context.Context, store *RedisStore, job *Job) error {
@@ -419,20 +375,21 @@ func seedRedisJobForVersion(ctx context.Context, store *RedisStore, job *Job) er
 	return err
 }
 
-func mapStringAnyToString(values map[string]any) map[string]string {
-	out := make(map[string]string, len(values))
-	for key, value := range values {
-		out[key] = fmt.Sprint(value)
-	}
-	return out
-}
-
-func nowish() time.Time {
-	return time.Unix(1700000000, 0).UTC()
-}
-
 func startRedis(t *testing.T) (string, func()) {
 	t.Helper()
+	if addr := os.Getenv("REDIS_ADDR"); addr != "" {
+		client := redis.NewClient(&redis.Options{Addr: addr})
+		defer client.Close()
+		if err := client.Ping(context.Background()).Err(); err != nil {
+			t.Fatalf("ping redis at REDIS_ADDR=%s: %v", addr, err)
+		}
+		return addr, func() {}
+	}
+
+	if _, err := exec.LookPath("redis-server"); err != nil {
+		t.Skip("redis-server not found in PATH and REDIS_ADDR is not set")
+	}
+
 	dir := t.TempDir()
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

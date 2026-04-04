@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
+	"os"
 	"os/exec"
 	"sync/atomic"
 	"testing"
@@ -209,13 +211,31 @@ func benchmarkWorkerThroughput(b *testing.B, store Store) {
 
 func startRedisForBench(b *testing.B) (string, func()) {
 	b.Helper()
+	if addr := os.Getenv("REDIS_ADDR"); addr != "" {
+		client := redis.NewClient(&redis.Options{Addr: addr})
+		defer client.Close()
+		if err := client.Ping(context.Background()).Err(); err != nil {
+			b.Fatalf("ping redis at REDIS_ADDR=%s: %v", addr, err)
+		}
+		return addr, func() {}
+	}
+
+	if _, err := exec.LookPath("redis-server"); err != nil {
+		b.Skip("redis-server not found in PATH and REDIS_ADDR is not set")
+	}
+
 	dir := b.TempDir()
-	port := "6390"
-	cmd := exec.Command("redis-server", "--save", "", "--appendonly", "no", "--port", port, "--dir", dir)
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		b.Fatalf("reserve redis port: %v", err)
+	}
+	port := listener.Addr().(*net.TCPAddr).Port
+	_ = listener.Close()
+	cmd := exec.Command("redis-server", "--save", "", "--appendonly", "no", "--port", fmt.Sprint(port), "--dir", dir)
 	if err := cmd.Start(); err != nil {
 		b.Fatalf("start redis-server: %v", err)
 	}
-	addr := "127.0.0.1:" + port
+	addr := fmt.Sprintf("127.0.0.1:%d", port)
 	deadline := time.Now().Add(3 * time.Second)
 	for time.Now().Before(deadline) {
 		client := redis.NewClient(&redis.Options{Addr: addr})
@@ -231,7 +251,7 @@ func startRedisForBench(b *testing.B) (string, func()) {
 	}
 	_ = cmd.Process.Kill()
 	_, _ = cmd.Process.Wait()
-	b.Fatalf("redis-server did not become ready on port %s", port)
+	b.Fatalf("redis-server did not become ready on port %d", port)
 	return "", func() {}
 }
 

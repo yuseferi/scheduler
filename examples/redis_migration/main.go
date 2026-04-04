@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/redis/go-redis/v9"
-	"github.com/yuseferi/scheduler"
+	"github.com/yueferi/scheduler"
 )
 
 func main() {
